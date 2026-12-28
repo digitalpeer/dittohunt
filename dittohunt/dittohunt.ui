@@ -49,8 +49,14 @@
              <bool>false</bool>
             </property>
             <property name="columnCount">
-             <number>2</number>
+             <number>4</number>
             </property>
+            <attribute name="headerCascadingSectionResizes">
+             <bool>true</bool>
+            </attribute>
+            <attribute name="headerStretchLastSection">
+             <bool>false</bool>
+            </attribute>
             <column>
              <property name="text">
               <string notr="true">1</string>
@@ -59,6 +65,16 @@
             <column>
              <property name="text">
               <string notr="true">2</string>
+             </property>
+            </column>
+            <column>
+             <property name="text">
+              <string notr="true">3</string>
+             </property>
+            </column>
+            <column>
+             <property name="text">
+              <string notr="true">4</string>
              </property>
             </column>
            </widget>
@@ -213,11 +229,15 @@
     <property name="title">
      <string>Op&amp;tions</string>
     </property>
-    <addaction name="actionAutoSelect"/>
-    <addaction name="actionSortDescending"/>
+    <addaction name="actionSortParentBySize"/>
+    <addaction name="actionSortParentByTime"/>
+    <addaction name="actionSortParentByName"/>
+    <addaction name="actionSortParentDescending"/>
     <addaction name="separator"/>
-    <addaction name="actionSortByName"/>
-    <addaction name="actionSortByTime"/>
+    <addaction name="actionSortChildByTime"/>
+    <addaction name="actionSortChildByName"/>
+    <addaction name="actionSortChildDescending"/>
+    <addaction name="actionAutoSelect"/>
    </widget>
    <widget class="QMenu" name="menuActions">
     <property name="title">
@@ -293,7 +313,7 @@
     <string>Ctrl+N</string>
    </property>
   </action>
-  <action name="actionSortDescending">
+  <action name="actionSortParentDescending">
    <property name="checkable">
     <bool>true</bool>
    </property>
@@ -301,7 +321,18 @@
     <bool>true</bool>
    </property>
    <property name="text">
-    <string>Sort Descending</string>
+    <string>Sort Parents Descending</string>
+   </property>
+  </action>
+  <action name="actionSortChildDescending">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="checked">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Sort Children Descending</string>
    </property>
   </action>
   <action name="actionAutoSelectOld">
@@ -335,15 +366,23 @@
     <string>Expand All</string>
    </property>
   </action>
-  <action name="actionSortByTime">
+  <action name="actionSortParentByName">
    <property name="checkable">
     <bool>true</bool>
    </property>
    <property name="text">
-    <string>Sort by File Modified Time</string>
+    <string>Sort Parent by Name</string>
    </property>
   </action>
-  <action name="actionSortByName">
+  <action name="actionSortParentByTime">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Sort Parent by File Modified Time</string>
+   </property>
+  </action>
+  <action name="actionSortParentBySize">
    <property name="checkable">
     <bool>true</bool>
    </property>
@@ -351,7 +390,26 @@
     <bool>true</bool>
    </property>
    <property name="text">
-    <string>Sort by File Name</string>
+    <string>Sort Parent by File Size</string>
+   </property>
+  </action>
+  <action name="actionSortChildByName">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Sort Child by Name</string>
+   </property>
+  </action>
+  <action name="actionSortChildByTime">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="checked">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Sort Child by File Modified Time</string>
    </property>
   </action>
  </widget>

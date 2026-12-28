@@ -6,7 +6,7 @@
 #
 # SPDX-License-Identifier: GPL-3.0
 
-"""Ditto Hunt"""
+"""Ditto Hunt - A duplicate file finder, previewer, and deleter."""
 import sys
 import os
 import subprocess
@@ -17,10 +17,12 @@ from .qt import *
 from .version import __version__
 from .finddups import find_duplicates
 from .dittohunt_rc import *
+from datetime import datetime
+import humanize
+from . import guisave
 
 def checked_files(tree):
     """ Returns a list of checked file names. """
-
     checked = list()
     iterator = QTreeWidgetItemIterator(tree)
     while iterator.value():
@@ -32,7 +34,6 @@ def checked_files(tree):
 
 def delete_move_file(files, movedir=None):
     """ Delete or move the specified files. """
-
     for f in files:
         QApplication.processEvents()
         if movedir is None:
@@ -46,9 +47,18 @@ def delete_move_file(files, movedir=None):
                 os.makedirs(os.path.dirname(target))
             shutil.move(f, target)
 
+def file_size(path):
+    """Get file size in human readable format."""
+    info = QFileInfo(path)
+    return humanize.naturalsize(info.size())
+
+def modified_time(path):
+    """Get modified time in human readable format."""
+    past_date = datetime.now() - datetime.fromtimestamp(os.path.getmtime(path))
+    return humanize.precisedelta(past_date)
+
 class FindThread(QThread):
     """ Thread to handle file searching so we don't block the main thread. """
-
     done = QtCore.pyqtSignal(list, str, name='done')
 
     def __init__(self, parent, path):
@@ -64,9 +74,6 @@ class FindThread(QThread):
             errorstr = str(e)
         self.done.emit(dups, errorstr)
 
-    def __del__(self):
-        self.wait()
-
 class MainWindow(QMainWindow):
     def __init__(self, parent=None):
         super(MainWindow, self).__init__(parent)
@@ -80,13 +87,10 @@ class MainWindow(QMainWindow):
         self.splitter.setStretchFactor(0, 10)
         self.splitter.setStretchFactor(1, 90)
 
-        self.tree.header().setStretchLastSection(False)
         self.tree.headerItem().setText(0, "Path")
-        if USE_QT_PY == PYQT5:
-            self.tree.header().setSectionResizeMode(0, QHeaderView.Stretch)
-        else:
-            self.tree.header().setResizeMode(0, QHeaderView.Stretch)
         self.tree.headerItem().setText(1, "Selected")
+        self.tree.headerItem().setText(2, "Size")
+        self.tree.headerItem().setText(3, "Modified")
         self.tree.setAnimated(True)
         self.tree.setContextMenuPolicy(Qt.CustomContextMenu)
         self.tree.customContextMenuRequested.connect(self.onOpenMenu)
@@ -100,7 +104,7 @@ class MainWindow(QMainWindow):
         self.imageLabel.setStyleSheet('color: lightgrey')
 
         self.actionOpen.triggered.connect(self.onOpen)
-        self.actionQuit.triggered.connect(QApplication.quit)
+        self.actionQuit.triggered.connect(self.close)
         self.actionSelectAll.triggered.connect(self.onSelectAll)
         self.actionSelectNone.triggered.connect(self.onSelectNone)
         self.actionExpandAll.triggered.connect(self.onExpandAll)
@@ -114,12 +118,27 @@ class MainWindow(QMainWindow):
         self.refreshButton.clicked.connect(self.onBtnRefresh)
         self.refreshButton.setEnabled(False)
 
-        group_sort = QActionGroup(self)
-        group_sort.addAction(self.actionSortByName)
-        group_sort.addAction(self.actionSortByTime)
+        parent_group_sort = QActionGroup(self)
+        parent_group_sort.addAction(self.actionSortParentByName)
+        parent_group_sort.addAction(self.actionSortParentByTime)
+        parent_group_sort.addAction(self.actionSortParentBySize)
+        self.actionSortParentByName.toggled.connect(self.onOptionChanged)
+        self.actionSortParentByTime.toggled.connect(self.onOptionChanged)
+        self.actionSortParentBySize.toggled.connect(self.onOptionChanged)
+
+        child_group_sort = QActionGroup(self)
+        child_group_sort.addAction(self.actionSortChildByName)
+        child_group_sort.addAction(self.actionSortChildByTime)
+        self.actionSortChildByName.toggled.connect(self.onOptionChanged)
+        self.actionSortChildByTime.toggled.connect(self.onOptionChanged)
 
         self.status = QLabel()
         self.statusBar().addPermanentWidget(self.status)
+
+        self.settings = QtCore.QSettings('dittohunt', 'dittohunt')
+        self.settings.beginGroup("mainWindow")
+        guisave.load(self, self.settings)
+        self.settings.endGroup()
 
     def onOpenMenu(self, position):
         indexes = self.tree.selectedIndexes()
@@ -151,15 +170,19 @@ class MainWindow(QMainWindow):
             clipboard = QApplication.clipboard()
             clipboard.setText(os.path.abspath(path))
 
-    def hunt(self):
+    def resetView(self):
         self.imageLabel.clear()
         self.imageLabel.setText("PREVIEW")
         self.tree.clear()
         self.status.setText("")
 
+    def hunt(self):
+        self.resetView()
+
         self.progress_dialog = QProgressDialog(self)
         self.progress_dialog.setWindowModality(Qt.WindowModal)
         self.progress_dialog.setWindowTitle("Searching")
+        self.progress_dialog.setWindowFlags(Qt.WindowType.Window | Qt.WindowType.CustomizeWindowHint | Qt.WindowType.WindowTitleHint)
         self.progress_dialog.setLabelText("Finding duplicate files...")
         self.progress_dialog.setMinimum(0)
         self.progress_dialog.setMaximum(0)
@@ -219,11 +242,31 @@ class MainWindow(QMainWindow):
             errorbox.exec_()
             self.path = None
         else:
+            if self.actionSortParentByName.isChecked():
+                dups = sorted(dups,
+                              key=lambda name: name[0],
+                              reverse=self.actionSortParentDescending.isChecked())
+            elif self.actionSortParentByTime.isChecked():
+                dups = sorted(dups,
+                              key=lambda name: os.path.getmtime(name[0]),
+                              reverse=self.actionSortParentDescending.isChecked())
+            elif self.actionSortParentBySize.isChecked():
+                dups = sorted(dups,
+                              key=lambda name: os.path.getsize(name[0]),
+                              reverse=self.actionSortParentDescending.isChecked())
+
             for dup in dups:
                 self.addDuplicates(dup)
 
             self.status.setText("Found {} files with at least one"
                                 " duplicate.".format(len(dups)))
+            if (len(dups)) == 0:
+                msg = "No duplicate files found."
+                msgbox = QMessageBox(self)
+                msgbox.setText(msg)
+                msgbox.setWindowTitle("Notice")
+                msgbox.setWindowFlags(msgbox.windowFlags() & ~Qt.WindowMinimizeButtonHint & ~Qt.WindowMaximizeButtonHint)
+                msgbox.exec_()
             self.refreshButton.setEnabled(True)
             self.deleteButton.setEnabled(True)
             self.moveButton.setEnabled(True)
@@ -264,16 +307,24 @@ class MainWindow(QMainWindow):
         if self.path:
             self.hunt()
 
+    def onOptionChanged(self, checked):
+        self.resetView()
+
     def onOpenFile(self):
         selected = self.tree.selectedItems()
         if selected:
             path = selected[0].text(0)
-            if sys.platform.startswith('darwin'):
-                subprocess.call(('open', path))
-            elif os.name == 'nt':
-                os.startfile(path) # pylint: disable=no-member
-            elif os.name == 'posix':
-                subprocess.call(('xdg-open', path))
+            # Cross-platform file opening
+            try:
+                import platform
+                if platform.system() == "Windows":
+                    os.startfile(path)
+                elif platform.system() == "Darwin":  # macOS
+                    subprocess.call(['open', path])
+                else:  # Linux and others
+                    subprocess.call(['xdg-open', path])
+            except Exception as e:
+                QMessageBox.warning(self, "Error", f"Could not open file: {str(e)}")
 
     def onItemSelected(self):
         selected = self.tree.selectedItems()
@@ -315,19 +366,20 @@ class MainWindow(QMainWindow):
 
     def addDuplicates(self, duplist):
         """ Add the list of duplicate files to the tree. """
-
-        if self.actionSortByTime.isChecked():
+        if self.actionSortChildByTime.isChecked():
             duplist = sorted(duplist,
                              key=lambda name: os.path.getmtime(name),
-                             reverse=self.actionSortDescending.isChecked())
+                             reverse=self.actionSortChildDescending.isChecked())
         else:
             duplist = sorted(duplist,
-                             reverse=self.actionSortDescending.isChecked())
+                             reverse=self.actionSortChildDescending.isChecked())
 
         # pick the first one to be the parent
         parent = QTreeWidgetItem(self.tree)
         parent.setText(0, duplist[0])
         parent.setCheckState(1, Qt.Unchecked)
+        parent.setText(2, file_size(duplist[0]))
+        parent.setText(3, modified_time(duplist[0]))
         parent.setExpanded(True)
 
         # all the rest are children
@@ -338,14 +390,33 @@ class MainWindow(QMainWindow):
                 child.setCheckState(1, Qt.Checked)
             else:
                 child.setCheckState(1, Qt.Unchecked)
+            child.setText(2, file_size(dup))
+            # Fixed: Set the parent's modified time from the first item
+            parent.setText(3, modified_time(duplist[0]))
+
+    def closeEvent(self, unused_event):
+        """Handle window close event."""
+        _ = unused_event
+        self.settings.beginGroup("mainWindow")
+        guisave.save(self, self.settings, [
+            "actionAutoSelect",
+            "actionSortParentDescending",
+            "actionSortChildDescending",
+            "actionSortParentByName",
+            "actionSortParentByTime",
+            "actionSortParentBySize",
+            "actionSortChildByTime",
+            "actionSortChildByName"
+        ])
+        self.settings.endGroup()
 
 def main():
     """Create main app and window."""
     app = QApplication(sys.argv)
     app.setApplicationName("Ditto Hunt")
     win = MainWindow(None)
-    win.setWindowTitle("Ditto Hunt " + __version__)
-    win.showMaximized()
+    win.setWindowTitle("Ditto Hunt")
+    win.show()
 
     if len(sys.argv) >= 2:
         win.path = sys.argv[1]
