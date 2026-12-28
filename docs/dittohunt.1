@@ -1,0 +1,20 @@
+.TH DITTOHUNT 1 "December 28, 2026"
+.SH NAME
+dittohunt \- a duplicate file finder application
+.SH SYNOPSIS
+.B dittohunt
+[\fIdirectory\fR]
+.SH DESCRIPTION
+.PP
+Ditto Hunt is a duplicate file finder that quickly finds duplicate files recursively under a folder and allows you to preview and then select which versions should be deleted or moved to another folder.  It does not use filenames for comparison, and instead does a binary comparison of all files.
+.PP
+Zero-length files are skipped.  Symlinked directories are followed; symlinked files are not reported as duplicates of their targets.
+.SH OPTIONS
+.TP
+.I directory
+Specify a directory to load at startup.
+.SH AUTHOR
+Ditto Hunt was written by Joshua Henderson.
+.PP
+This manual page was written by Joshua Henderson <digitalpeer@digitalpeer.com>,
+for the Debian project (but may be used by others).

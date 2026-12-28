@@ -18,36 +18,38 @@ Features
 * Multi platform.
 * Easy and straightforward to use.
 
+
+Behavior notes
+-------------
+
+* Zero-length files are skipped.
+* Symlinked directories are followed; symlinked files are not reported as
+  duplicates of their targets.
+* Files that cannot be read are skipped with an error on stderr.
+
+
 Runtime Requirements
 --------------------
 
-This is just an overview of runtime requirements. All major versions of both the
-Python interpreter and QT API are supported.
-
-* [Python2 or Python3](https://www.python.org/)
-* [PyQt4 or PyQt5](https://riverbankcomputing.com/software/pyqt/intro) or
-  [PySide](https://wiki.qt.io/PySide)
-* [Qt](https://www.qt.io/)
+* Python 3.6 or later
+* PyQt5
 
 
 Installation
 ------------
-For simplicity, instructions for only PyQt4 and Python2 are listed here.
-However, you can adjust to use any combination of Python2/Python3 and
-PyQt4/PyQt5/PySide if you prefer when it comes to runtime dependencies.
 
 On Ubuntu or Debian, first install dependencies using the system package
-manager.
+manager:
 
-    sudo apt-get install python python-qt4 python-pip
+    sudo apt-get install python3-pyqt5 python3-pip
 
-Then, use pip to install dittohunt.
+Then, use pip to install dittohunt:
 
     pip install [--user] dittohunt
 
 Or, if you're installing from source:
 
-    pip install [--user] dittohunt-<version>.tar.bz2
+    pip install [--user] dittohunt-<version>.tar.gz
 
 The --user option causes dittohunt to be installed in your home directory under
 ~/.local. You may have to add this to your path in some environments.
@@ -68,19 +70,8 @@ Screenshots
 ![Main Window](https://raw.githubusercontent.com/digitalpeer/dittohunt/master/screenshots/main_window.png)
 
 
-PyQt4/PyQt5/PySide
-------------------
-Ditto Hunt can use PyQt4, PyQt5, or PySide for its Qt API.  As long as you have
-one installed, it will be automatically detected and used at runtime. However,
-if you wish to force a specific Qt API, you can set the QT_API environment
-variable to one of the following values when running.
-
-    QT_API=pyqt4 dittohunt
-    QT_API=pyqt5 dittohunt
-    QT_API=pyside dittohunt
-
-
 License
 -------
+
 Ditto Hunt is licensed under GPL Version 3.  See the `LICENSE.txt` file.  `qt.py`
-is licensed under 3-clause BSD.  `pyside_dyanmic.py` is MIT licensed.
+is licensed under 3-clause BSD.  `pyside_dynamic.py` is MIT licensed.

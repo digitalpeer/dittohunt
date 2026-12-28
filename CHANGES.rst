@@ -2,6 +2,17 @@
 Ditto Hunt Release Notes
 ========================
 
+Version 1.2     28 December 2026
+----------------------------
+- Python 3 only: dropped Python 2 support.
+- Use SHA-1 instead of MD5 for duplicate detection.
+- Skip zero-length files; follow symlinked directories.
+- Add file Size and Modified columns to the results tree.
+- Sort parent and child results independently.
+- Save and restore window geometry and options between runs.
+- Handle per-file read errors without aborting the search.
+- Add man page, desktop integration, and Debian packaging.
+
 Version 1.1     16 July 2017
 ----------------------------
 - Fix README install instructions.
