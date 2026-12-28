@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Ditto Hunt
+Comment=Duplicate file finder, previewer, and deleter
+Type=Application
+Keywords=duplicate
+Exec=dittohunt
+Terminal=false
+Icon=dittohunt
+Categories=Utility;

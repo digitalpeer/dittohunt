@@ -4,3 +4,8 @@
 /dist
 /build
 /dittohunt/dittohunt_rc.py
+__pycache__/
+.pytest_cache/
+.hypothesis/
+.aider*
+notes.txt

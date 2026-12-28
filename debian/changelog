@@ -1,0 +1,17 @@
+dittohunt (1.2) unstable; urgency=low
+
+  * Python 3 only release: dropped Python 2 support and dependencies.
+  * Use SHA-1 instead of MD5 for duplicate detection.
+  * Skip zero-length files; follow symlinked directories.
+  * Add Size and Modified columns to the results tree.
+  * Sort parent and child results independently.
+  * Save and restore window geometry and options between runs.
+  * Add man page, desktop integration, and Debian packaging.
+
+ -- Joshua Henderson <digitalpeer@digitalpeer.com>  Mon, 28 Dec 2026 10:30:00 -0700
+
+dittohunt (1.1) unstable; urgency=low
+
+  * Initial release.
+
+ -- Joshua Henderson <digitalpeer@digitalpeer.com>  Sun, 16 Jul 2017 13:43:45 -0700

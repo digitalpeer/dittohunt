@@ -1,0 +1,15 @@
+debhelper-build-stamp
+dittohunt.postinst.debhelper
+dittohunt.postrm.debhelper
+dittohunt.prerm.debhelper
+dittohunt.xpm
+files
+48x48/
+dittohunt.svg
+python-dittohunt.debhelper.log
+python-dittohunt.substvars
+python-dittohunt/
+python3-dittohunt.debhelper.log
+python3-dittohunt.substvars
+python3-dittohunt/
+tmp/

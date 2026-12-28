@@ -1,0 +1,4 @@
+debian/dittohunt.desktop usr/share/applications/
+debian/dittohunt.xpm usr/share/pixmaps/
+debian/dittohunt.svg usr/share/icons/hicolor/scalable/apps/
+debian/48x48/dittohunt.png usr/share/icons/hicolor/48x48/apps/

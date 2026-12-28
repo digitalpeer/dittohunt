@@ -1,0 +1,25 @@
+#!/usr/bin/make -f
+# -*- makefile -*-
+
+%:
+	dh $@ --with python3
+
+override_dh_auto_build:
+	convert dittohunt/res/32x32/dittohunt.png debian/dittohunt.xpm
+	convert dittohunt/res/dittohunt.png debian/dittohunt.svg
+	mkdir debian/48x48/ && convert -size 48x48 dittohunt/res/dittohunt.png \\
+		debian/48x48/dittohunt.png
+	dh_auto_build
+
+override_dh_auto_clean:
+	rm -f debian/dittohunt.xpm
+	rm -f debian/dittohunt.svg
+	rm -rf debian/48x48
+	rm -rf debian/debhelper-build-stamp \\
+		debian/python3-dittohunt.debhelper.log \\
+		debian/python3-dittohunt.substvars \\
+		debian/python3-dittohunt/ \\
+		debian/dittohunt.substvars \\
+		debian/dittohunt/ \\
+		debian/files \\
+		debian/tmp/
