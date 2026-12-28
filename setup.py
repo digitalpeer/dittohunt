@@ -40,23 +40,24 @@ setup(
     packages=find_packages(),
     include_package_data=True,
     package_data={
-        '': ['*.txt', '*.rst', '*.md'],
+        '': ['*.txt', '*.rst', '*.md', '*.ui', '*.qrc', '*.png', '*.ico'],
     },
     entry_points={
-        'gui_scripts': [
-            'dittohunt = dittohunt.dittohunt:main',
+        'console_scripts': [
+            'dittohunt = dittohunt.__main__:main',
         ]
     },
-    install_requires=[],
+    install_requires=[
+        'PyQt5>=5.12',
+        'humanize>=4.0',
+    ],
     keywords='file find duplicate',
+    python_requires='>=3.6',
     classifiers=['Development Status :: 3 - Alpha',
                  'Environment :: X11 Applications :: Qt',
                  'Natural Language :: English',
                  'Operating System :: OS Independent',
-                 'Programming Language :: Python :: 2',
-                 'Programming Language :: Python :: 2.7',
                  'Programming Language :: Python :: 3',
-                 'Programming Language :: Python :: 3.5',
                  'License :: OSI Approved :: GNU General Public License v3 (GPLv3)',
                  'Topic :: Desktop Environment :: File Managers',
                  'Topic :: System :: Filesystems',
