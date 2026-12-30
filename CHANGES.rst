@@ -11,6 +11,7 @@ Version 1.2     28 December 2026
 - Add file Size and Modified columns to the results tree.
 - Sort parent and child results independently.
 - Save and restore window geometry and options between runs.
+- Results tree columns fill the available width by default.
 - Handle per-file read errors without aborting the search.
 - Add man page, desktop integration, and Debian packaging.
 

@@ -91,6 +91,7 @@ class MainWindow(QMainWindow):
         self.tree.headerItem().setText(1, "Selected")
         self.tree.headerItem().setText(2, "Size")
         self.tree.headerItem().setText(3, "Modified")
+        self.tree.header().setSectionResizeMode(QHeaderView.Stretch)
         self.tree.setAnimated(True)
         self.tree.setContextMenuPolicy(Qt.CustomContextMenu)
         self.tree.customContextMenuRequested.connect(self.onOpenMenu)
