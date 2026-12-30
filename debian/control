@@ -9,7 +9,7 @@ Rules-Requires-Root: no
 
 Package: python3-dittohunt
 Architecture: all
-Depends: ${misc:Depends}, ${python3:Depends}, python3-pyqt5
+Depends: ${misc:Depends}, ${python3:Depends}, python3-pyqt5, python3-humanize
 Description: Duplicate file finder, previewer, and deleter
  Ditto Hunt is a duplicate file finder that quickly finds duplicate files
  recursively under a folder and allows you to preview and then select which

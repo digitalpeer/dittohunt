@@ -31,8 +31,9 @@ Behavior notes
 Runtime Requirements
 --------------------
 
-* Python 3.6 or later
-* PyQt5
+* Python 3.8 or later
+* PyQt5 (installed automatically via the ``qt`` extra, or provided by
+  your system package manager)
 
 
 Installation
@@ -45,11 +46,11 @@ manager:
 
 Then, use pip to install dittohunt:
 
-    pip install [--user] dittohunt
+    pip install [--user] 'dittohunt[qt]'
 
 Or, if you're installing from source:
 
-    pip install [--user] dittohunt-<version>.tar.gz
+    pip install [--user] './dittohunt-<version>.tar.gz[qt]'
 
 The --user option causes dittohunt to be installed in your home directory under
 ~/.local. You may have to add this to your path in some environments.

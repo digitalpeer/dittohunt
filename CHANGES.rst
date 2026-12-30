@@ -4,7 +4,8 @@ Ditto Hunt Release Notes
 
 Version 1.2     28 December 2026
 ----------------------------
-- Python 3 only: dropped Python 2 support.
+- Python 3 only: dropped Python 2 support; requires Python 3.8 or later.
+- PyQt5 is now an optional dependency; install it with pip install 'dittohunt[qt]'.
 - Use SHA-1 instead of MD5 for duplicate detection.
 - Skip zero-length files; follow symlinked directories.
 - Add file Size and Modified columns to the results tree.

@@ -3,6 +3,7 @@
 #
 # SPDX-License-Identifier: GPL-3.0
 # coding=utf-8
+import os
 import sys
 from setuptools import setup, find_packages
 from setuptools.command.sdist import sdist as _sdist
@@ -18,15 +19,23 @@ class sdist(_sdist):
             raise SystemExit(e)
         _sdist.run(self)
 
-try:
-    import pypandoc
-    README = pypandoc.convert('README.md', 'rst')
-except ImportError:
-    with codecs.open('README.md', encoding='utf-8') as f:
-        README = f.read()
+with codecs.open('README.md', encoding='utf-8') as f:
+    README = f.read()
 
 with codecs.open('CHANGES.rst', encoding='utf-8') as f:
     CHANGES = f.read()
+
+# The generated Qt resource module (dittohunt/dittohunt_rc.py) is not tracked in
+# git; build it on demand so that source builds (pip install git+..., sdist,
+# wheel) work out of the box. Requires pyrcc5, which ships with PyQt5.
+_rc_path = os.path.join("dittohunt", "dittohunt_rc.py")
+if not os.path.exists(_rc_path):
+    try:
+        subprocess.check_call(["make", _rc_path])
+    except (subprocess.CalledProcessError, OSError) as exc:
+        raise SystemExit(
+            "Could not generate %s (needs pyrcc5 from PyQt5): %s"
+            % (_rc_path, exc))
 
 setup(
     name='dittohunt',
@@ -37,27 +46,31 @@ setup(
     download_url='https://github.com/digitalpeer/dittohunt/zipball/master',
     description='A duplicate file finder, previewer, and deleter.',
     long_description=README + '\n\n' + CHANGES,
+    long_description_content_type='text/markdown',
     packages=find_packages(),
     include_package_data=True,
     package_data={
         '': ['*.txt', '*.rst', '*.md', '*.ui', '*.qrc', '*.png', '*.ico'],
     },
     entry_points={
-        'console_scripts': [
-            'dittohunt = dittohunt.__main__:main',
+        'gui_scripts': [
+            'dittohunt = dittohunt.dittohunt:main',
         ]
     },
-    install_requires=[
-        'PyQt5>=5.12',
-        'humanize>=4.0',
-    ],
+    install_requires=['humanize>=4.0'],
+    python_requires='>=3.8',
+    extras_require={'qt': ['PyQt5>=5.15']},
     keywords='file find duplicate',
-    python_requires='>=3.6',
     classifiers=['Development Status :: 3 - Alpha',
                  'Environment :: X11 Applications :: Qt',
                  'Natural Language :: English',
                  'Operating System :: OS Independent',
                  'Programming Language :: Python :: 3',
+                 'Programming Language :: Python :: 3.8',
+                 'Programming Language :: Python :: 3.9',
+                 'Programming Language :: Python :: 3.10',
+                 'Programming Language :: Python :: 3.11',
+                 'Programming Language :: Python :: 3.12',
                  'License :: OSI Approved :: GNU General Public License v3 (GPLv3)',
                  'Topic :: Desktop Environment :: File Managers',
                  'Topic :: System :: Filesystems',
