@@ -1,9 +1,6 @@
-========================
-Ditto Hunt Release Notes
-========================
+# Ditto Hunt Release Notes
 
-Version 1.3     30 December 2026
-----------------------------
+## Version 1.3     30 December 2026
 - Require Python 3.8 or later.
 - Make PyQt5 an optional dependency; install it with pip install 'dittohunt[qt]'.
 - Fix the packaged entry point (the dittohunt command is now a gui script).
@@ -11,8 +8,7 @@ Version 1.3     30 December 2026
 - Debian package: add missing runtime dependency on python3-humanize.
 - Generate the Qt resource module on demand during source builds.
 
-Version 1.2     28 December 2026
-----------------------------
+## Version 1.2     28 December 2026
 - Python 3 only: dropped Python 2 support.
 - Use SHA-1 instead of MD5 for duplicate detection.
 - Skip zero-length files; follow symlinked directories.
@@ -22,8 +18,7 @@ Version 1.2     28 December 2026
 - Handle per-file read errors without aborting the search.
 - Add man page, desktop integration, and Debian packaging.
 
-Version 1.1     16 July 2017
-----------------------------
+## Version 1.1     16 July 2017
 - Fix README install instructions.
 - Show number of files in confirmation dialogs
 - Rework options for searching
@@ -40,6 +35,5 @@ Version 1.1     16 July 2017
 - Add tooltips for GUI widgets
 - Make statusbar message permanent
 
-Version 1.0     15 July 2017
-----------------------------
+## Version 1.0     15 July 2017
 - Initial alpha release.
